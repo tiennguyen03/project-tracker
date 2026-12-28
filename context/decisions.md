@@ -395,7 +395,7 @@ Health does not yet read dependencies (a blocked milestone behind an overdue one
 **Decision**: The hosted demo runs on Vercel (static site plus one Python function) and Neon Postgres. `api/index.py`
 is a WSGI adapter that turns each request into the Function-URL event `function.handler` already accepts, so the
 router, services and SQL are the same code on Lambda and on Vercel. Everything new is additive: `api/`,
-`vercel.json`, `.vercelignore`, `.python-version` and a root `requirements.txt`. No boilerplate file changed.
+`vercel.json`, `.vercelignore`, `.python-version` and a root `requirements.txt` (a copy of the backend list, since Vercel cannot follow `-r`; a unit test keeps them equal). No boilerplate file changed.
 - **Connections**: a Vercel instance can serve several requests at once, and one shared connection would let their
   transactions interleave. `db.request_scope()` gives each request its own connection from a small idle pool;
   Lambda (one request at a time) keeps the shared connection.

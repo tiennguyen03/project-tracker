@@ -1,2 +1,6 @@
-# Vercel installs from the repository root (D30). Keep the versions in backend/v1/requirements.txt.
--r backend/v1/requirements.txt
+# Vercel installs from the repository root (D30) and cannot follow "-r" includes.
+# Keep in step with backend/v1/requirements.txt; test_vercel_requirements.py checks it.
+psycopg[binary]==3.2.3
+PyJWT==2.10.1
+bcrypt==4.2.1
+pydantic==2.10.6
