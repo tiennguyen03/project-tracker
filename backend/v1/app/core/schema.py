@@ -16,6 +16,8 @@ logger = logging.getLogger(__name__)
 
 _ensured = False
 
+INIT_LOCK_KEY = 30_2026  # any fixed number; shared by schema init and the demo reset
+
 DDL = """
 CREATE TABLE IF NOT EXISTS users (
     id            TEXT PRIMARY KEY,
@@ -187,16 +189,21 @@ def ensure_bootstrap_admin(conn=None) -> None:
 
 
 def ensure() -> None:
-    """Apply the schema once per process. Safe to call on every request."""
+    """
+    Apply the schema once per process. Safe to call on every request. The advisory lock makes instances
+    that start together take turns, so only the first one creates tables and loads the demo data (D30).
+    """
     global _ensured
     if _ensured:
         return
-    apply()
-    ensure_bootstrap_admin()
     # Imported here: seed depends on db + security, schema must stay importable by both.
     from app.core import seed
 
-    seed.ensure_demo_data()
+    with db.transaction() as conn:
+        db.query("SELECT pg_advisory_xact_lock(%s)", (INIT_LOCK_KEY,), conn=conn)
+        apply(conn)
+        ensure_bootstrap_admin(conn)
+        seed.ensure_demo_data(conn)
     _ensured = True
 
 

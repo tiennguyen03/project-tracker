@@ -1,0 +1,9 @@
+# Not part of the public demo (D30)
+/infra
+/bin
+/docs
+/data
+/backend/_examples
+/backend/v1/.venv
+/backend/v1/tests
+/frontend/e2e

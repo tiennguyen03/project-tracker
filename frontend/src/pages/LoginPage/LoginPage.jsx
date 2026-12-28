@@ -16,6 +16,13 @@ const PILLARS = [
   ['Resources', 'Who is free, who is stretched, and who is on what.'],
 ]
 
+/** Published accounts for the public demo build (decisions.md D30); the API locks their passwords. */
+const DEMO_ACCOUNTS = [
+  { label: 'Admin', username: 'admin', password: 'Admin123!' },
+  { label: 'Manager', username: 'marcus.bell', password: 'Password1!' },
+  { label: 'Employee', username: 'john.doe', password: 'Password1!' },
+]
+
 /** Login-only input treatment: a firmer resting border and a 2 px primary focus ring, so the form reads as the thing to do. */
 const FIELD_SX = {
   '& .MuiOutlinedInput-notchedOutline': { borderColor: 'text.disabled' },
@@ -39,13 +46,18 @@ export default function LoginPage() {
 
   const canSubmit = username.trim().length > 0 && password.length > 0 && !pending
 
-  async function handleSubmit(event) {
+  const isDemo = import.meta.env.VITE_DEMO_MODE === 'true'
+
+  function handleSubmit(event) {
     event.preventDefault()
-    if (!canSubmit) return
+    if (canSubmit) signIn(username.trim(), password)
+  }
+
+  async function signIn(name, secret) {
     setPending(true)
     setError(null)
     try {
-      await login(username.trim(), password)
+      await login(name, secret)
       navigate(location.state?.from?.pathname || '/', { replace: true })
     } catch (err) {
       // The API already distinguishes bad credentials from a deactivated account (security.md);
@@ -106,10 +118,31 @@ export default function LoginPage() {
                 Sign in
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
-                Use the account your admin created for you.
+                {isDemo ? 'This is a public demo with sample data. Pick a role to look around.' : 'Use the account your admin created for you.'}
               </Typography>
             </Box>
             {error && <Alert severity="error">{error}</Alert>}
+            {isDemo && (
+              <Box role="group" aria-label="Demo accounts">
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+                  {DEMO_ACCOUNTS.map((account) => (
+                    <Button
+                      key={account.username}
+                      variant="outlined"
+                      size="large"
+                      fullWidth
+                      disabled={pending}
+                      onClick={() => signIn(account.username, account.password)}
+                    >
+                      {account.label}
+                    </Button>
+                  ))}
+                </Stack>
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                  Change anything you like. The data resets every day.
+                </Typography>
+              </Box>
+            )}
             <TextField
               label="Username"
               name="username"

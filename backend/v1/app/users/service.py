@@ -7,7 +7,7 @@ from typing import Any
 
 from pydantic import ValidationError as PydanticValidationError
 
-from app.core import permissions, security
+from app.core import demo, permissions, security
 from app.core.actor import ROLE_ADMIN, ROLE_EMPLOYEE, ROLE_MANAGER, Actor
 from app.core.errors import Conflict, Forbidden, NotFound, ValidationError
 from app.core.ids import new_id
@@ -376,6 +376,7 @@ def update_user(actor: Actor, user_id: str, dto: UpdateUserRequest, repo=default
     if not fields:
         raise ValidationError("No fields to update")
     permissions.assert_can_edit_user_fields(actor, target, fields.keys())
+    demo.assert_account_editable(target["username"], fields.keys())
 
     if "email" in fields and repo.email_exists(fields["email"], exclude_id=user_id):
         raise Conflict("Email is already in use", {"field": "email"})

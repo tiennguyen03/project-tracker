@@ -171,6 +171,11 @@ AuditEntry {id, occurredAt, actor: UserSummary|null, actorRole, action, entityTy
 Paged like the other lists but with its own sizes (`limit` ≤ 200, default 50, newest first).
 There are no write endpoints; entries are produced automatically (D13).
 
+## Demo reset (public demo only, D30)
+`GET /api/cron/reset` (outside `/api/v1`, served by `api/index.py`) reloads the sample data. Needs
+`Authorization: Bearer <CRON_SECRET>`; `401` without it, `404` unless `DEMO_MODE=true`. In demo mode, changing the
+password, role or status of a published account answers `403 FORBIDDEN`.
+
 ## Health
 
 | GET | `/health` | `200 {status:"ok", db:"ok"}` | public | — used by `start-dev.sh`'s reachability check and smoke tests.

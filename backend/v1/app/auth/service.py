@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from app.core import security
+from app.core import demo, security
 from app.core.actor import Actor
 from app.core.errors import NotFound, Unauthenticated, ValidationError
 from app.users import repository as users_repo
@@ -36,6 +36,7 @@ def change_password(actor: Actor, current_password: str, new_password: str, repo
     row = repo.find_credentials_by_id(actor.id)
     if row is None:  # pragma: no cover - middleware already verified existence
         raise NotFound("User not found")
+    demo.assert_account_editable(row["username"], {"password"})
     if not security.verify_password(current_password, row["password_hash"]):
         raise ValidationError("Current password is incorrect", field="currentPassword")
     repo.update_password(actor.id, security.hash_password(new_password))

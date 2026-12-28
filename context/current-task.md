@@ -2,7 +2,7 @@
 
 > Only one feature is "current" at a time. Update this file when starting, progressing or finishing.
 
-## Status: 🔍 Slice 18 (milestone dependencies, D29) built on `slice-18-dependencies`; awaiting review before push/deploy.
+## Status: 🔍 Slice 19 (public demo on Vercel + Neon, D30) built on `free-hosting`; awaiting accounts and deploy.
 
 ## Plan (3 days) — each item is a thin vertical slice
 
@@ -22,6 +22,7 @@
 | 11 | Polish from a role-by-role walkthrough: goal-assignee hint, "not your project" message, one people page per role, Manager column for admins, non-assignee hint on milestones, milestone start defaults to today, empty hours on add member, project name in Log time, fixed back links, readable audit actions; "who is on what" moved to the Members tab; New project is a dialog; icons; role as a fact | pre-demo | **done** |
 | 12 | Admin dashboard rebuilt around project health (D21): pillar tiles, health board worst-first, recent activity; manager cards get the health word and a team weekly total; seed keeps one finished unarchived project | pre-demo | **done** |
 | 13 | Server-side paging and search (D23): `limit`/`offset`/`q` on users, projects and time entries, `Page<T>` shape, Users subtitle from an API `summary`; `DataTable` paging footer with the page in the URL, debounced search, audit log loses "Load more" | pre-demo | **done** |
+| 19 | Public demo (D30): Vercel adapter, per-request connections, demo mode with locked accounts, daily reset, seed dates that follow the calendar, one-click demo sign-in | after workshop | **built, not deployed** |
 | 18 | Milestone dependencies (D29): one "waits on" link per milestone, loop and cross-project refusal, completion gated, tab cue, page fact and banner, seed chains plus the Office Relocation demo project and accounts | stretch | **built, in review** |
 | 17 | Progress semantics (D27): goals measure work, hours measure time, cost stays salary × logged hours; `goal_progress` in the API, `GoalProgress` in the UI, hour bars relabelled; milestones paged on the server (D28) | stretch | **done, deployed** |
 | 16 | CSV import of users (D26): `POST /users/import` with preview (`dryRun`) and all-or-nothing commit, in-file managers, generated passwords shown once, `UserImportDialog` on the Users page | stretch | **done, deployed 2026-10-14** |

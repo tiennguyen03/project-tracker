@@ -32,6 +32,9 @@ explicit yes.** Explain what, why, and the exact diff. This includes "small" one
 - `CLAUDE.md`, `PROJECT_TRACKER.md` (the solution README: architecture, setup, tests, trade-offs, known gaps), `PROJECT_TRACKER.md` (the solution README: architecture, setup, tests, trade-offs, known gaps)
 - `context/` — requirements, architecture, data-model, api-contract, security, ui-flow,
   coding-rules, decisions, current-task
+- `api/index.py`, `vercel.json`, `.vercelignore`, `.python-version`, `requirements.txt` (root) — the public demo on
+  Vercel + Neon (D30); `backend/v1/app/core/demo.py` holds the demo-mode rules. The login page shows one-click demo
+  accounts only when built with `VITE_DEMO_MODE=true`.
 - `backend/.bandit` — Bandit settings for the workshop's `Security Check - Python` workflow (excludes `tests/`
   and local-only folders; app code is scanned in full).
 - `backend/v1/` — the API Lambda (`function.py`, `app/{core,auth,users,projects,milestones,time_entries,dashboard,audit_log,health}`,
@@ -118,7 +121,7 @@ the `postgres` database, touch `backend/v1/function.py`, then **call `/api/v1/he
 reload only re-runs the schema init + seed on the next invocation, so without a request the database
 stays empty (polling `SELECT count(*)` alone can wait forever). Seeded ~10 s after the call.
 
-## AWS deployment (done 2026-10-14)
+## AWS deployment (done 2026-10-14; account since closed, site offline)
 - `./bin/deploy-backend.sh aws` (refreshes `ENVIRONMENT.config` credentials via the workshop API, Terraform
   apply, ≈ 4 min for a Lambda change) then `./bin/deploy-frontend.sh aws` (Vite build, S3 sync, CloudFront
   invalidation, ≈ 2 min). Site: https://d2f2rff70xkxny.cloudfront.net · API: same host + `/api/v1`.

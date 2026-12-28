@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AuthContext } from '../../auth/authContext.js'
@@ -19,6 +19,8 @@ function renderLogin(login, status = 'anon') {
 }
 
 describe('LoginPage', () => {
+  afterEach(() => vi.unstubAllEnvs())
+
   it('disables submit until both fields are filled', async () => {
     const user = userEvent.setup()
     renderLogin(vi.fn())
@@ -60,6 +62,19 @@ describe('LoginPage', () => {
     await user.type(screen.getByLabelText(/password/i, { selector: 'input' }), 'pw')
     await user.click(screen.getByRole('button', { name: /sign in/i }))
     expect(await screen.findByText('Could not reach the server')).toBeInTheDocument()
+  })
+
+  it('offers one-click accounts only in the public demo build', async () => {
+    renderLogin(vi.fn())
+    expect(screen.queryByRole('group', { name: 'Demo accounts' })).not.toBeInTheDocument()
+
+    cleanup()
+    vi.stubEnv('VITE_DEMO_MODE', 'true')
+    const login = vi.fn().mockResolvedValue({ role: 'manager' })
+    renderLogin(login)
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Manager' }))
+    expect(login).toHaveBeenCalledWith('marcus.bell', 'Password1!')
+    expect(await screen.findByText('dashboard')).toBeInTheDocument()
   })
 
   it('redirects away when already signed in', () => {

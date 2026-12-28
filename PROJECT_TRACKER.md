@@ -5,7 +5,8 @@ users, managers staff their projects and break them into milestones and goals, a
 hours they spend. Everything is measured three ways: **time** (hours against capacity), **cost**
 (salary-based spend against budget) and **resources** (who is free, who is stretched, who is on what).
 
-Live site: https://d2f2rff70xkxny.cloudfront.net (API under `/api/v1`).
+The original AWS site is offline (the workshop account has ended). The public demo runs on Vercel and Neon; see
+[Public demo](#public-demo-vercel--neon).
 Design notes, contract and decisions live in [`context/`](context/); this file is the map.
 
 ## Accounts for a walkthrough
@@ -91,6 +92,30 @@ truncate the tables, touch `backend/v1/function.py` and call `/api/v1/health` on
 ./bin/deploy-frontend.sh aws    # Vite build, S3 sync, CloudFront invalidation
 ```
 
+### Public demo (Vercel + Neon)
+
+The same handler runs behind `api/index.py`, a small WSGI adapter (decision D30). `vercel.json` holds the build,
+the routes and the daily data reset.
+
+1. Create a free Neon project in **AWS US East 1 (N. Virginia)**, next to the Vercel function, and copy the
+   **pooled** connection string.
+2. Import this repository in Vercel, choose the branch, and leave the build settings alone (they come from
+   `vercel.json`).
+3. Add these environment variables for Production, then deploy:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | The pooled Neon connection string |
+| `JWT_SECRET` | A long random string |
+| `CRON_SECRET` | Another long random string, letters and digits only |
+| `DEMO_MODE` | `true` |
+
+The first request creates the tables and loads the sample data. Every day a job reloads it with fresh dates. In demo
+mode the password, role and status of the published accounts are locked. Use a database that holds nothing else: the
+reset empties every table of this app.
+
+### AWS notes
+
 The Aurora cluster pauses after five idle minutes; the first request afterwards takes 15–30 s, which
 the backend absorbs with a longer connect timeout and one retry.
 
@@ -98,11 +123,11 @@ the backend absorbs with a longer connect timeout and one retry.
 
 | Suite | Command | Count |
 |---|---|---|
-| Backend unit + integration (pytest, local Postgres) | `cd backend/v1 && .venv/bin/pytest -q --cov=app` | 148, 97 % coverage |
+| Backend unit + integration (pytest, local Postgres) | `cd backend/v1 && .venv/bin/pytest -q --cov=app` | 156, 98 % coverage |
 | Backend lint and security | `.venv/bin/ruff check .` · from the repo root `backend/v1/.venv/bin/bandit -r ./backend` | clean |
-| Frontend components and pages (Vitest + Testing Library) | `cd frontend && npx vitest run` | 112 |
+| Frontend components and pages (Vitest + Testing Library) | `cd frontend && npx vitest run` | 113 |
 | Frontend lint | `cd frontend && npm run lint` | clean |
-| Browser suite (Playwright, against the local stack) | `cd frontend && npm run test:e2e` | 14 |
+| Browser suite (Playwright, against the local stack) | `cd frontend && npm run test:e2e` | 15 |
 
 The browser suite creates its own managers, employees and projects through the API, so it reruns
 without reseeding; reseed afterwards to clear them.

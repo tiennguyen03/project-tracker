@@ -4,6 +4,9 @@ bootstrap admin. IDs are fixed but production-style (same random alphabet as ids
 screenshots and walkthroughs stay repeatable while looking like real data.
 
 Every seeded account signs in with the password `Password1!`.
+
+The story below is written as of `STORY_DATE`. Every date moves forward by the days since then when
+the data loads, so the demo never goes stale (D30).
 """
 
 import logging
@@ -17,6 +20,9 @@ logger = logging.getLogger(__name__)
 
 # documented demo credential, local/demo data only (B105 flags any password-looking literal)
 DEMO_PASSWORD = "Password1!"  # nosec B105
+
+# "today" in the dates below; the latest seeded time entries are on this day
+STORY_DATE = date(2026, 10, 13)
 
 # id, username, first, last, title, salary, manager_id (None for managers)
 MANAGERS = [
@@ -376,10 +382,16 @@ def is_needed(conn) -> bool:
     return row is not None and row["n"] == 0
 
 
+def date_shift(today: date | None = None) -> timedelta:
+    """How far to move the story so that `STORY_DATE` lands on today. Never backwards."""
+    return max((today or date.today()) - STORY_DATE, timedelta(0))
+
+
 def load(conn=None) -> None:
     """Insert the demo data set in one transaction. Caller checks `is_needed` first."""
     connection = conn or db.get_conn()
     password_hash = hash_password(DEMO_PASSWORD)
+    shift = date_shift()
     with connection.transaction():
         for uid, username, first, last, title, salary in MANAGERS:
             db.execute(
@@ -406,7 +418,7 @@ def load(conn=None) -> None:
                 INSERT INTO projects (id, name, description, budget, start_date, end_date, manager_id, status, archived)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
-                (pid, name, description, budget, start, end, manager_id, status, archived),
+                (pid, name, description, budget, start + shift, end + shift, manager_id, status, archived),
                 conn=connection,
             )
         for pid, uid, hours, is_active, reason in MEMBERS:
@@ -426,7 +438,7 @@ def load(conn=None) -> None:
                     (id, project_id, name, description, start_date, due_date, status, completed_at, sort_order)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, CASE WHEN %s = 'complete' THEN now() END, %s)
                 """,
-                (mid, pid, name, description, start, due, status, status, order),
+                (mid, pid, name, description, start + shift, due + shift, status, status, order),
                 conn=connection,
             )
         for mid, *_rest, blocked_by in MILESTONES:
@@ -453,10 +465,10 @@ def load(conn=None) -> None:
             db.execute(
                 "INSERT INTO time_entries (id, project_id, user_id, entry_date, hours, note) "
                 "VALUES (%s, %s, %s, %s, %s, %s)",
-                (tid, pid, uid, entry_date, hours, note),
+                (tid, pid, uid, entry_date + shift, hours, note),
                 conn=connection,
             )
-        for row in _audit_trail(connection):
+        for row in _audit_trail(connection, shift):
             db.execute(
                 "INSERT INTO audit_log (occurred_at, actor_id, actor_role, action, entity_type, entity_id, "
                 "project_id, summary, status_code) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
@@ -468,7 +480,7 @@ def load(conn=None) -> None:
     )
 
 
-def _audit_trail(connection) -> list[tuple]:
+def _audit_trail(connection, shift: timedelta) -> list[tuple]:
     """
     The audit rows the seeded facts would have produced had they happened through the API, dated when they
     would have happened, so the admin's "Recent activity" shows business events rather than a wall of
@@ -487,7 +499,7 @@ def _audit_trail(connection) -> list[tuple]:
         assignee_count[mid] = assignee_count.get(mid, 0) + 1
 
     def at(day, hour, minute=0):
-        return datetime.combine(day, time(hour, minute), tzinfo=UTC)
+        return datetime.combine(day + shift, time(hour, minute), tzinfo=UTC)
 
     rows: list[tuple] = []
     for pid, name, _d, _b, start, _end, manager_id, _status, _archived in PROJECTS:
@@ -557,7 +569,7 @@ def _audit_trail(connection) -> list[tuple]:
                 "time_entry",
                 tid,
                 pid,
-                f"{names[uid]} logged {hours:g} h on {entry_date.isoformat()}",
+                f"{names[uid]} logged {hours:g} h on {(entry_date + shift).isoformat()}",
                 201,
             )
         )

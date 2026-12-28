@@ -1,0 +1,2 @@
+# Vercel installs from the repository root (D30). Keep the versions in backend/v1/requirements.txt.
+-r backend/v1/requirements.txt

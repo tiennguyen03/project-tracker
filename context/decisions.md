@@ -390,3 +390,23 @@ milestone page lists "Waits on" as a fact with a link. Demo data: Decommission's
 open milestones) could not express "this phase cannot finish before that one".
 **Consequences**: One blocker per milestone keeps the model a chain, not a graph; fan-in would need a join table.
 Health does not yet read dependencies (a blocked milestone behind an overdue one is a natural future reason).
+
+## D30 · 2026-12-27 · Public demo on Vercel + Neon, beside the AWS deployment
+**Decision**: The hosted demo runs on Vercel (static site plus one Python function) and Neon Postgres. `api/index.py`
+is a WSGI adapter that turns each request into the Function-URL event `function.handler` already accepts, so the
+router, services and SQL are the same code on Lambda and on Vercel. Everything new is additive: `api/`,
+`vercel.json`, `.vercelignore`, `.python-version` and a root `requirements.txt`. No boilerplate file changed.
+- **Connections**: a Vercel instance can serve several requests at once, and one shared connection would let their
+  transactions interleave. `db.request_scope()` gives each request its own connection from a small idle pool;
+  Lambda (one request at a time) keeps the shared connection.
+- **Configuration**: `DATABASE_URL` wins over `POSTGRES_*`; with it, `JWT_SECRET` must be set explicitly.
+- **Demo mode** (`DEMO_MODE=true`): the credentials are public, so the password, role and active flag of the seeded
+  accounts are locked. A daily job calls `GET /api/cron/reset` (bearer `CRON_SECRET`), which truncates and reseeds
+  in one transaction. Without both settings the route answers 404 or 401 and nothing can be wiped.
+- **Seed dates** move forward with the calendar: the story is written as of 2026-10-13 and every date shifts by the
+  days since, so the demo always shows the same mix of on-track, late and due-soon work.
+- **Schema init** takes an advisory lock, because several cold instances may start at once.
+**Alternatives**: Render (free service sleeps after 15 minutes and takes about a minute to wake; free Postgres is
+deleted after 30 days); Hugging Face Spaces (Docker needs a paid plan); Cloud Run (needs a billing account).
+**Trade-offs**: data entered by visitors lasts at most a day, and an admin's session ends at the reset because the
+bootstrap admin gets a new id. Shifted dates can fall on a weekend.
