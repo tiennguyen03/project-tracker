@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { addMember, createMilestone, createProject, fullName, makeOffice, unique } from './support/api.js'
+import { PROJECT_DATES, addMember, createMilestone, createProject, fullName, makeOffice, unique } from './support/api.js'
 import { confirmDialog, openProject, signIn, signOut, toast } from './support/ui.js'
 
 let office
@@ -23,7 +23,7 @@ test('milestone life cycle: create with assignee, goals, employee ticks own, com
   await page.getByRole('button', { name: 'New milestone' }).click()
   let dialog = page.getByRole('dialog')
   await dialog.getByLabel(/^Name/).fill('Count the racks')
-  await dialog.getByLabel('Due date').fill('2026-10-30')
+  await dialog.getByLabel('Due date').fill(PROJECT_DATES.endDate)
   await dialog.getByRole('combobox', { name: 'Assignees' }).click()
   await page.getByRole('option', { name: new RegExp(fullName(emp1)) }).click()
   await page.keyboard.press('Escape')

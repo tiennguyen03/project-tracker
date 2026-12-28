@@ -53,7 +53,14 @@ def setup_org():
     )
     assert status == 201
     # an empty second project for the same manager → "no members" + "no milestones" attention
-    empty = create_project(admin, mgr["id"], name="Empty shell", budget=1000)
+    empty = create_project(
+        admin,
+        mgr["id"],
+        name="Empty shell",
+        budget=1000,
+        startDate=project["startDate"],
+        endDate=project["endDate"],
+    )
     status, goal = call(
         "POST",
         f"/api/v1/milestones/{ms['id']}/goals",

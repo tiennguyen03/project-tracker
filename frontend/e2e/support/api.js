@@ -60,7 +60,11 @@ export async function makeOffice(tag) {
   return { admin, manager, emp1, emp2 }
 }
 
-export const PROJECT_DATES = { startDate: '2026-10-05', endDate: '2026-12-18' }
+// Always still running, so the specs can log time today
+export const PROJECT_DATES = {
+  startDate: '2026-10-05',
+  endDate: new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10),
+}
 
 export async function createProject(adminToken, managerId, overrides = {}) {
   return api(
